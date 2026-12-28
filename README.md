@@ -10,23 +10,6 @@ Aplikasi absensi siswa berbasis web yang dibangun menggunakan **Python Flask**. 
 
 <details>
 <summary><b>🖼️ Klik untuk lihat semua screenshot (HD)</b></summary>
-<br>
-
-### Halaman Absensi & Jadwal Siswa
-| Dark Mode | Light Mode |
-| :---: | :---: |
-| ![Home Dark](assets/home-dark.png) | ![Home Light](assets/home-light.png) |
-
-### Halaman Login Sekretaris
-| Dark Mode | Light Mode |
-| :---: | :---: |
-| ![Login Dark](assets/login-dark.png) | ![Login Light](assets/login-light.png) |
-
-### Panel Sekretaris & Rekap Absensi
-| Dark Mode | Light Mode |
-| :---: | :---: |
-| ![Rekap Dark](assets/rekap-dark.png) | ![Rekap Light](assets/rekap-light.png) |
-
 </details>
 
 ## ✨ Fitur Utama
