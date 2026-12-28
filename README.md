@@ -92,4 +92,4 @@ Repository ini tidak menyertakan data pribadi siswa, PIN asli, foto bukti kehadi
 
 ---
 
-Developed by **[DDSV Studio](https://github.com/ddsv-studio)**
+Developed by **[DDSV Studio](https://github.com/ddsvstudio)**
