@@ -6,6 +6,12 @@ Aplikasi absensi siswa berbasis web yang dibangun menggunakan **Python Flask**. 
 
 ## 📸 Preview Aplikasi
 
+![Demo Smart Attendance](assets/demo.gif)
+
+<details>
+<summary><b>🖼️ Klik untuk lihat semua screenshot (HD)</b></summary>
+<br>
+
 ### Halaman Absensi & Jadwal Siswa
 | Dark Mode | Light Mode |
 | :---: | :---: |
@@ -20,6 +26,8 @@ Aplikasi absensi siswa berbasis web yang dibangun menggunakan **Python Flask**. 
 | Dark Mode | Light Mode |
 | :---: | :---: |
 | ![Rekap Dark](assets/rekap-dark.png) | ![Rekap Light](assets/rekap-light.png) |
+
+</details>
 
 ## ✨ Fitur Utama
 - **Autentikasi Siswa dengan PIN Sekali Pakai** — PIN 4-digit otomatis dirotasi setelah digunakan (`pin_siswa.example.json`)
