@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Sekretaris & Rekap — {{ kelas_default }}</title>
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#2563eb">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+    <script>
+        try {
+            document.documentElement.dataset.theme = localStorage.getItem('absensi-theme') || 'light';
+        } catch (error) {
+            document.documentElement.dataset.theme = 'light';
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes marqueeSeamless {
+            0% { transform: translate3d(0%, 0, 0); }
+            100% { transform: translate3d(-100%, 0, 0); }
+        }
+        .animate-marquee-seamless {
+            animation: marqueeSeamless 26s linear infinite;
+            will-change: transform;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans antialiased bg-[radial-gradient(#cbd5e1_0.85px,transparent_0.85px)] [background-size:20px_20px] flex flex-col">
+
+    <!-- ================= NAVBAR ================= -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap justify-between items-center gap-3">
+            <a href="/" class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shadow-blue-600/25">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 block leading-none">Panel Sekretaris</span>
+                    <span class="text-xs text-slate-500 font-medium">Rekap Absen, Jadwal, Seragam & PIN Siswa</span>
+                </div>
+            </a>
+
+            <nav class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+                <a href="/" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/60 transition">
+                    Absen Siswa
+                </a>
+                <a href="/rekap" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-blue-700 shadow-xs">
+                    Rekap Absen
+                </a>
+                <a href="/logout" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-rose-600 hover:bg-rose-50 transition">
+                    Keluar
+                </a>
+                <button type="button" id="themeToggle" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-700 hover:bg-white/60 transition" aria-pressed="false">
+                    🌙 Mode Gelap
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ================= KONTEN UTAMA ================= -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 flex-1 space-y-6">
+        <!-- Notifikasi Flash Message -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="space-y-2.5">
+                    {% for category, message in messages %}
+                        <div class="p-4 rounded-xl text-sm font-medium border flex justify-between items-center shadow-xs
+                            {{ 'bg-rose-50 text-rose-800 border-rose-200' if category == 'error' else 'bg-emerald-50 text-emerald-800 border-emerald-200' }}">
+                            <span>{{ message }}</span>
+                            <button type="button" onclick="this.parentElement.remove()" class="ml-3 text-xs font-bold opacity-70 hover:opacity-100">✕</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Kartu Ringkasan KPI -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+            <button type="button" onclick="quickStatusFilter('')" class="text-left bg-white p-4 rounded-2xl border border-slate-200 shadow-xs cursor-pointer">
+                <span class="text-xs font-bold uppercase text-slate-500">Total Data</span>
+                <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ total }}</p>
+            </button>
+            <button type="button" onclick="quickStatusFilter('Masuk')" class="text-left bg-white p-4 rounded-2xl border border-slate-200 border-b-4 border-b-emerald-500 shadow-xs cursor-pointer">
+                <span class="text-xs font-bold uppercase text-emerald-700">Masuk</span>
+                <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ masuk }}</p>
+            </button>
+            <button type="button" onclick="quickStatusFilter('Izin')" class="text-left bg-white p-4 rounded-2xl border border-slate-200 border-b-4 border-b-sky-500 shadow-xs cursor-pointer">
+                <span class="text-xs font-bold uppercase text-sky-700">Izin</span>
+                <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ izin }}</p>
+            </button>
+            <button type="button" onclick="quickStatusFilter('Sakit')" class="text-left bg-white p-4 rounded-2xl border border-slate-200 border-b-4 border-b-amber-500 shadow-xs cursor-pointer">
+                <span class="text-xs font-bold uppercase text-amber-700">Sakit</span>
+                <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ sakit }}</p>
+            </button>
+            <button type="button" onclick="quickStatusFilter('Alpha')" class="text-left bg-white p-4 rounded-2xl border border-slate-200 border-b-4 border-b-rose-500 shadow-xs col-span-2 sm:col-span-1 cursor-pointer">
+                <span class="text-xs font-bold uppercase text-rose-700">Alpha</span>
+                <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ alpha }}</p>
+            </button>
+        </div>
+
+        <!-- Bar Alat Sekretaris: Pulang Massal, Daftar PIN Siswa & Kalibrasi GPS -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- 1. Absen Pulang Massal -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-base font-extrabold text-slate-900">Pulang Massal Sekre</h2>
+                    <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 text-xs font-bold">{{ belum_pulang|length }} Siswa</span>
+                </div>
+                {% if belum_pulang %}
+                <form action="/pulang-massal" method="POST" class="space-y-3">
+                    <label class="flex items-center justify-between px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer text-xs font-bold text-amber-950">
+                        <span class="flex items-center gap-2">
+                            <input type="checkbox" id="selectAllPulang" onchange="toggleSelectAll(this)" class="accent-amber-500 w-4 h-4">
+                            <span>Pilih Semua Siswa</span>
+                        </span>
+                        <span id="countPulangBadge" class="font-mono">0 dipilih</span>
+                    </label>
+                    <div class="max-h-44 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100">
+                        {% for s in belum_pulang %}
+                        <label class="flex items-center gap-2.5 px-3 py-2 text-xs hover:bg-slate-50 cursor-pointer">
+                            <input type="checkbox" name="nama" value="{{ s }}" onchange="updateCountPulang()" class="cb-pulang accent-amber-500 w-4 h-4">
+                            <span class="font-medium text-slate-800">{{ s }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition cursor-pointer">
+                        Simpan Jam Pulang Massal
+                    </button>
+                </form>
+                {% else %}
+                <p class="text-xs text-slate-500 py-8 text-center">Semua siswa yang hadir hari ini sudah tercatat jam pulangnya.</p>
+                {% endif %}
+            </div>
+
+            <!-- 2. Daftar PIN Pribadi Siswa -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-base font-extrabold text-slate-900">PIN Pribadi Siswa</h2>
+                    <button type="button" onclick="togglePinBox()" id="btnTogglePin" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold cursor-pointer">
+                        Tampilkan PIN
+                    </button>
+                </div>
+                <p class="text-xs text-slate-500 mb-3">Bagikan PIN 4-digit ini ke masing-masing siswa agar tidak ada yang titip absen.</p>
+                <div id="pinContainer" class="hidden space-y-2.5">
+                    <button type="button" onclick="salinSemuaPin()" class="w-full py-2 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition cursor-pointer">
+                        Salin Daftar PIN untuk Grup/Japri
+                    </button>
+                    <div class="max-h-44 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100 text-xs">
+                        {% for s in daftar_siswa %}
+                        <div data-pin-item="{{ loop.index }}. {{ s }} -> PIN: {{ pins.get(s, '----') }}" class="flex items-center justify-between px-3 py-2">
+                            <span class="font-medium text-slate-800 truncate pr-2">{{ loop.index }}. {{ s }}</span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <code class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-mono font-bold">{{ pins.get(s, '----') }}</code>
+                                <form action="/reset-pin" method="POST" class="inline">
+                                    <input type="hidden" name="nama" value="{{ s }}">
+                                    <button type="submit" title="Ganti PIN baru" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer">↻</button>
+                                </form>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Kalibrasi Lokasi Gedung A & Gedung B -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
+                <h2 class="text-base font-extrabold text-slate-900 mb-2">Titik GPS Gedung A & B</h2>
+                <p class="text-xs text-slate-500 mb-3">Gunakan tombol di bawah saat Anda berdiri di Gedung A atau Gedung B untuk mengunci koordinat titik tengah secara akurat.</p>
+
+                <div class="space-y-2 text-xs">
+                    <form action="/update-lokasi" method="POST" onsubmit="return isiKoordinatSekre(this)" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                        <input type="hidden" name="target" value="gedung_a">
+                        <input type="hidden" name="lat">
+                        <input type="hidden" name="lon">
+                        <div>
+                            <strong class="block text-slate-800">{{ lokasi_cfg.gedung_a.nama }}</strong>
+                            <span class="font-mono text-[10px] text-slate-500">{{ lokasi_cfg.gedung_a.lat }}, {{ lokasi_cfg.gedung_a.lon }}</span>
+                        </div>
+                        <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white font-bold text-[11px] hover:bg-blue-700 cursor-pointer shrink-0">
+                            Set Lokasi HP Ini
+                        </button>
+                    </form>
+
+                    <form action="/update-lokasi" method="POST" onsubmit="return isiKoordinatSekre(this)" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                        <input type="hidden" name="target" value="gedung_b">
+                        <input type="hidden" name="lat">
+                        <input type="hidden" name="lon">
+                        <div>
+                            <strong class="block text-slate-800">{{ lokasi_cfg.gedung_b.nama }}</strong>
+                            <span class="font-mono text-[10px] text-slate-500">{{ lokasi_cfg.gedung_b.lat }}, {{ lokasi_cfg.gedung_b.lon }}</span>
+                        </div>
+                        <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white font-bold text-[11px] hover:bg-blue-700 cursor-pointer shrink-0">
+                            Set Lokasi HP Ini
+                        </button>
+                    </form>
+
+                    <form action="/update-lokasi" method="POST" class="flex items-center gap-2 pt-1">
+                        <input type="number" name="radius_meter" value="{{ lokasi_cfg.radius_meter }}" min="20" max="500"
+                            class="w-24 px-3 py-1.5 rounded-lg border border-slate-300 font-mono text-xs font-bold">
+                        <button type="submit" class="flex-1 py-1.5 px-3 rounded-lg bg-slate-800 text-white font-bold text-xs cursor-pointer">
+                            Ubah Radius (Meter)
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Editor Jadwal Pelajaran, Gedung & Pergantian Seragam -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600 block">Pengaturan Kelas</span>
+                    <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Edit Jadwal Pelajaran, Gedung & Pergantian Seragam</h2>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
+                    Langsung Update ke Halaman Siswa
+                </span>
+            </div>
+
+            <!-- Tab Pilih Hari Senin - Jumat -->
+            <div class="px-5 pt-3 bg-slate-50 border-b border-slate-200 flex gap-1.5 overflow-x-auto">
+                {% for key in ['0', '1', '2', '3', '4'] %}
+                <button type="button" data-edit-day="{{ key }}" onclick="muatFormJadwal('{{ key }}')"
+                    class="edit-tab-hari px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 transition cursor-pointer shrink-0
+                    {{ 'bg-white text-blue-700 border-blue-600 shadow-2xs' if key == hari_aktif_key else 'text-slate-500 border-transparent hover:text-slate-800' }}">
+                    {{ jadwal_cfg[key].hari }}
+                </button>
+                {% endfor %}
+            </div>
+
+            <form action="/update-jadwal" method="POST" class="p-5 sm:p-6 space-y-4">
+                <input type="hidden" name="hari_key" id="editHariKey" value="{{ hari_aktif_key }}">
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label for="editSeragam" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                            Seragam (Pilih / Ketik Pergantian)
+                        </label>
+                        <input type="text" id="editSeragam" name="seragam" list="presetSeragam" required
+                            value="{{ jadwal_cfg[hari_aktif_key].seragam }}"
+                            placeholder="Contoh: Baju Olahraga / Seragam PDH"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-900 focus:border-blue-600 outline-none">
+                        <datalist id="presetSeragam">
+                            <option value="Seragam PDH"></option>
+                            <option value="Seragam Jurusan"></option>
+                            <option value="Seragam Pramuka"></option>
+                            <option value="Seragam Batik Sekolah"></option>
+                            <option value="Seragam Hari Jumat"></option>
+                            <option value="Baju Olahraga"></option>
+                            <option value="Pakaian Bebas Rapi (Acara Sekolah)"></option>
+                        </datalist>
+                    </div>
+
+                    <div>
+                        <label for="editLokasi" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                            Lokasi Gedung Belajar
+                        </label>
+                        <select id="editLokasi" name="lokasi"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-900 focus:border-blue-600 outline-none">
+                            <option value="Gedung A" {{ 'selected' if jadwal_cfg[hari_aktif_key].lokasi == 'Gedung A' else '' }}>{{ lokasi_cfg.gedung_a.nama }}</option>
+                            <option value="Gedung B" {{ 'selected' if jadwal_cfg[hari_aktif_key].lokasi == 'Gedung B' else '' }}>{{ lokasi_cfg.gedung_b.nama }}</option>
+                            <option value="Gedung A & Gedung B" {{ 'selected' if jadwal_cfg[hari_aktif_key].lokasi == 'Gedung A & Gedung B' else '' }}>{{ lokasi_cfg.gedung_a.nama }} & {{ lokasi_cfg.gedung_b.nama }}  </option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="editJam" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                            Jam Masuk - Pulang
+                        </label>
+                        <input type="text" id="editJam" name="jam" required
+                            value="{{ jadwal_cfg[hari_aktif_key].jam }}"
+                            placeholder="06.30 - 14.50"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-mono text-sm font-semibold text-slate-900 focus:border-blue-600 outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <div class="lg:col-span-7">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="editPelajaran" class="text-xs font-bold uppercase tracking-wider text-slate-600">
+                                Daftar Pelajaran & Guru Pengajar
+                            </label>
+                            <span class="text-[11px] text-slate-400 font-mono">Format: Jam | Mapel | Guru</span>
+                        </div>
+                        <textarea id="editPelajaran" name="pelajaran_text" rows="7" required
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/60 font-mono text-xs text-slate-800 leading-relaxed focus:border-blue-600 focus:bg-white outline-none">{% for p in jadwal_cfg[hari_aktif_key].pelajaran %}{{ p.jam }} | {{ p.mapel }} | {{ p.guru }}
+{% endfor %}</textarea>
+                    </div>
+
+                    <div class="lg:col-span-5 space-y-4">
+                        <div>
+                            <label for="editPiket" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                Jadwal Piket (Pisahkan dengan koma)
+                            </label>
+                            <textarea id="editPiket" name="piket_text" rows="3"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/60 text-xs font-medium text-slate-800 focus:border-blue-600 focus:bg-white outline-none">{{ jadwal_cfg[hari_aktif_key].piket | join(', ') }}</textarea>
+                        </div>
+
+                        <div>
+                            <label for="editCatatan" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                Catatan / Pengumuman Hari Ini
+                            </label>
+                            <input type="text" id="editCatatan" name="catatan"
+                                value="{{ jadwal_cfg[hari_aktif_key].catatan }}"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-800 focus:border-blue-600 outline-none">
+                        </div>
+
+                        <button type="submit"
+                            class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition shadow-sm shadow-blue-600/20 cursor-pointer">
+                            Simpan Perubahan Jadwal & Seragam
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Tabel Riwayat Absensi + Impor & Export Excel -->
+        <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+            <div class="p-5 border-b border-slate-200 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <div class="mr-2">
+                        <h2 class="text-lg font-extrabold text-slate-900">Riwayat & Bukti Foto (7 Hari)</h2>
+                        <p class="text-xs text-slate-500">Foto otomatis terhapus setelah 7 hari agar server tetap ringan</p>
+                    </div>
+                    <form action="/import-excel" method="POST">
+                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">
+                            + Impor Data Excel
+                        </button>
+                    </form>
+                    <form action="/export-excel" method="GET" class="flex items-center gap-1.5 bg-blue-50 p-1 rounded-xl border border-blue-200">
+                        <select name="tahun" aria-label="Pilih Tahun Export"
+                            class="px-2.5 py-1.5 rounded-lg bg-white border border-blue-200 text-xs font-bold text-slate-800 outline-none">
+                            <option value="all">Semua Tahun (2025–2026)</option>
+                            {% for th in tahun_tersedia %}
+                            <option value="{{ th }}">Tahun {{ th }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit"
+                            class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
+                            </svg>
+                            <span>Export Excel (.xlsx)</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2.5 w-full lg:w-auto">
+                    <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Cari nama atau tanggal..."
+                        class="w-full sm:w-56 px-3.5 py-2 text-sm rounded-xl border border-slate-300 bg-white outline-none focus:border-blue-600">
+                    <select id="statusFilter" onchange="filterTable()"
+                        class="w-full sm:w-40 px-3.5 py-2 text-sm rounded-xl border border-slate-300 bg-white font-medium outline-none focus:border-blue-600">
+                        <option value="">Semua Status</option>
+                        <option value="Masuk">Masuk</option>
+                        <option value="Izin">Izin</option>
+                        <option value="Sakit">Sakit</option>
+                        <option value="Alpha">Alpha</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto max-h-[620px]">
+                <table id="rekapTable" class="w-full text-left border-collapse">
+                    <thead class="sticky top-0 z-10 bg-slate-100">
+                        <tr class="text-slate-600 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                            <th class="py-3 px-4 font-bold">No</th>
+                            <th class="py-3 px-4 font-bold">Nama Siswa</th>
+                            <th class="py-3 px-4 font-bold">Tanggal</th>
+                            <th class="py-3 px-4 font-bold">Status</th>
+                            <th class="py-3 px-4 font-bold">Masuk / Pulang</th>
+                            <th class="py-3 px-4 font-bold">Lokasi GPS</th>
+                            <th class="py-3 px-4 font-bold">Bukti Foto & Seragam</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm">
+                        {% for item in data %}
+                        <tr class="hover:bg-blue-50/40 transition-colors">
+                            <td class="py-3 px-4 text-slate-400 font-mono text-xs">{{ loop.index }}</td>
+                            <td class="py-3 px-4 font-semibold text-slate-900">{{ item.nama }}</td>
+                            <td class="py-3 px-4 font-mono text-xs text-slate-600">{{ item.tanggal }}</td>
+                            <td class="py-3 px-4">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold
+                                    {% if item.status == 'Masuk' %}bg-emerald-50 text-emerald-700 border border-emerald-200
+                                    {% elif item.status == 'Izin' %}bg-sky-50 text-sky-700 border border-sky-200
+                                    {% elif item.status == 'Sakit' %}bg-amber-50 text-amber-700 border border-amber-200
+                                    {% else %}bg-rose-50 text-rose-700 border border-rose-200{% endif %}">
+                                    {{ item.status }}
+                                </span>
+                            </td>
+                            <td class="py-3 px-4 font-mono text-xs text-slate-700">
+                                {{ item.jam_masuk }} / {{ item.jam_pulang if item.jam_pulang else '-' }}
+                            </td>
+                            <td class="py-3 px-4 text-xs text-slate-600">
+                                <span class="block font-medium text-slate-800">{{ item.lokasi }}</span>
+                                <span class="text-[11px] text-slate-400">{{ item.pose }}</span>
+                            </td>
+                            <td class="py-3 px-4">
+                                {% if item.foto %}
+                                <div class="flex items-center gap-2">
+                                    <a href="{{ url_for('static', filename='bukti_absen/' + item.foto) }}" target="_blank"
+                                        class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-bold">
+                                        Lihat Foto
+                                    </a>
+                                    <form action="/pin-seragam" method="POST" class="inline">
+                                        <input type="hidden" name="foto" value="{{ item.foto }}">
+                                        <input type="hidden" name="siswa" value="{{ item.nama }}">
+                                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-800 text-xs font-semibold cursor-pointer">
+                                            Jadikan Contoh Seragam
+                                        </button>
+                                    </form>
+                                </div>
+                                {% else %}
+                                <span class="text-xs text-slate-400">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- ================= FOOTER MARQUEE ================= -->
+    <footer class="mt-8 bg-slate-900 text-slate-300 border-t border-slate-800 overflow-hidden select-none">
+        <div class="relative flex overflow-x-hidden py-1.5 text-[11px] sm:text-xs font-medium">
+            <div class="animate-marquee-seamless flex shrink-0 items-center whitespace-nowrap">
+                <span class="mx-6">Website Absensi by <strong class="text-white font-bold">DDSV Studio</strong></span>
+                <span class="text-slate-600">•</span>
+                <span class="mx-6">&copy; 2026 <strong class="text-white font-semibold">DDSV Studio</strong>. All Rights Reserved.</span>
+                <span class="text-slate-600">•</span>
+                <span class="mx-6">Website Absensi by <strong class="text-white font-bold">DDSV Studio</strong></span>
+                <span class="text-slate-600">•</span>
+                <span class="mx-6">&copy; 2026 <strong class="text-white font-semibold">DDSV Studio</strong>. All Rights Reserved.</span>
+            </div>
+            <div class="animate-marquee-seamless flex shrink-0 items-center whitespace-nowrap" aria-hidden="true">
+                <span class="mx-6">Website Absensi by <strong class="text-white font-bold">DDSV Studio</strong></span>
+                <span class="text-slate-600">•</span>
+                <span class="mx-6">&copy; 2026 <strong class="text-white font-semibold">DDSV Studio</strong>. All Rights Reserved.</span>
+                <span class="text-slate-600">•</span>
+                <span class="mx-6">Website Absensi by <strong class="text-white font-bold">DDSV Studio</strong></span>
+                <span class="text-slate-600">•</span>
+                <span class="mx-6">&copy; 2026 <strong class="text-white font-semibold">DDSV Studio</strong>. All Rights Reserved.</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Data Jadwal JSON untuk Editor -->
+    <script type="application/json" id="jadwalDataRekap">{{ jadwal_cfg | tojson }}</script>
+
+    <!-- ================= SCRIPTS ================= -->
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
+    <script>
+        const JADWAL_REKAP = JSON.parse(document.getElementById('jadwalDataRekap').textContent);
+
+        function muatFormJadwal(dayKey) {
+            const data = JADWAL_REKAP[dayKey];
+            if (!data) return;
+
+            document.querySelectorAll('.edit-tab-hari').forEach(btn => {
+                if (btn.dataset.editDay === dayKey) {
+                    btn.className = 'edit-tab-hari px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 transition cursor-pointer shrink-0 bg-white text-blue-700 border-blue-600 shadow-2xs';
+                } else {
+                    btn.className = 'edit-tab-hari px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 transition cursor-pointer shrink-0 text-slate-500 border-transparent hover:text-slate-800';
+                }
+            });
+
+            document.getElementById('editHariKey').value = dayKey;
+            document.getElementById('editSeragam').value = data.seragam || '';
+            document.getElementById('editLokasi').value = data.lokasi || 'Gedung A';
+            document.getElementById('editJam').value = data.jam || '';
+            document.getElementById('editCatatan').value = data.catatan || '';
+            document.getElementById('editPiket').value = (data.piket || []).join(', ');
+            document.getElementById('editPelajaran').value = (data.pelajaran || [])
+                .map(p => `${p.jam} | ${p.mapel} | ${p.guru}`)
+                .join('\n');
+        }
+
+        function filterTable() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const status = document.getElementById('statusFilter').value.toLowerCase();
+            document.querySelectorAll('#rekapTable tbody tr').forEach(row => {
+                if (row.cells.length < 7) return;
+                const nama = row.cells[1].textContent.toLowerCase();
+                const tgl = row.cells[2].textContent.toLowerCase();
+                const st = row.cells[3].textContent.trim().toLowerCase();
+                row.style.display = ((nama.includes(query) || tgl.includes(query)) && (status === '' || st === status)) ? '' : 'none';
+            });
+        }
+
+        function quickStatusFilter(val) {
+            document.getElementById('statusFilter').value = val;
+            filterTable();
+        }
+
+        function toggleSelectAll(master) {
+            document.querySelectorAll('.cb-pulang').forEach(cb => cb.checked = master.checked);
+            updateCountPulang();
+        }
+
+        function updateCountPulang() {
+            const all = document.querySelectorAll('.cb-pulang');
+            const checked = document.querySelectorAll('.cb-pulang:checked');
+            const badge = document.getElementById('countPulangBadge');
+            const master = document.getElementById('selectAllPulang');
+            if (badge) badge.textContent = `${checked.length} dipilih`;
+            if (master) master.checked = all.length > 0 && checked.length === all.length;
+        }
+
+        function togglePinBox() {
+            const box = document.getElementById('pinContainer');
+            const btn = document.getElementById('btnTogglePin');
+            box.classList.toggle('hidden');
+            btn.textContent = box.classList.contains('hidden') ? 'Tampilkan PIN' : 'Sembunyikan PIN';
+        }
+
+        function salinSemuaPin() {
+            const daftar = Array.from(document.querySelectorAll('[data-pin-item]'))
+                .map(el => el.dataset.pinItem)
+                .join('\n');
+            const teksSalin = "DAFTAR PIN ABSENSI {{ kelas_default }} (JANGAN DISEBAR):\n\n" + daftar;
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(teksSalin)
+                    .then(() => alert('Daftar PIN seluruh siswa berhasil disalin!'))
+                    .catch(() => salinFallback(teksSalin));
+            } else {
+                salinFallback(teksSalin);
+            }
+        }
+
+        function salinFallback(teks) {
+            const ta = document.createElement('textarea');
+            ta.value = teks;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            alert('Daftar PIN seluruh siswa berhasil disalin!');
+        }
+
+        function isiKoordinatSekre(form) {
+            if (!navigator.geolocation) {
+                alert('Browser tidak mendukung GPS.');
+                return false;
+            }
+            if (form.dataset.ready === '1') return true;
+
+            const btn = form.querySelector('button[type="submit"]');
+            const origText = btn ? btn.textContent : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Mengambil GPS...';
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    form.querySelector('input[name="lat"]').value = pos.coords.latitude;
+                    form.querySelector('input[name="lon"]').value = pos.coords.longitude;
+                    form.dataset.ready = '1';
+                    form.submit();
+                },
+                () => {
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.textContent = origText;
+                    }
+                    alert('Gagal mengambil GPS perangkat. Pastikan GPS menyala.');
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+            );
+            return false;
+        }
+    </script>
+</body>
+</html>

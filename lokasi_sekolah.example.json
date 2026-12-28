@@ -1,0 +1,15 @@
+{
+  "radius_meter": 120,
+  "gedung_a": {
+    "nama": "Gedung A (Kampus Utama)",
+    "alamat": "Jl. Pendidikan No. 10, Kota Contoh, 12345",
+    "lat": -6.200000,
+    "lon": 106.816666
+  },
+  "gedung_b": {
+    "nama": "Gedung B (Kampus Cabang)",
+    "alamat": "Jl. Teknologi No. 25, Kota Contoh, 12346",
+    "lat": -6.210000,
+    "lon": 106.825000
+  }
+}

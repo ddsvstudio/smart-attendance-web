@@ -1,0 +1,66 @@
+html[data-theme="dark"] body {
+    color: #e2e8f0;
+    background-color: #0f172a;
+    background-image: radial-gradient(#334155 0.85px, transparent 0.85px);
+}
+
+html[data-theme="dark"] [class~="bg-white"],
+html[data-theme="dark"] [class~="bg-white/60"] {
+    background-color: #1e293b !important;
+}
+
+html[data-theme="dark"] [class~="bg-slate-50"],
+html[data-theme="dark"] [class~="bg-slate-50/60"],
+html[data-theme="dark"] [class~="bg-slate-50/70"],
+html[data-theme="dark"] [class~="bg-slate-100"],
+html[data-theme="dark"] [class~="bg-slate-100/80"] {
+    background-color: #0f172a !important;
+}
+
+html[data-theme="dark"] [class~="bg-white/90"] {
+    background-color: rgb(30 41 59 / 0.94) !important;
+}
+
+html[data-theme="dark"] [class~="text-slate-900"] {
+    color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] [class~="text-slate-800"],
+html[data-theme="dark"] [class~="text-slate-700"],
+html[data-theme="dark"] [class~="text-slate-600"] {
+    color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] [class~="text-slate-500"],
+html[data-theme="dark"] [class~="text-slate-400"] {
+    color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] [class~="border-slate-100"],
+html[data-theme="dark"] [class~="border-slate-200"],
+html[data-theme="dark"] [class~="border-slate-200/80"],
+html[data-theme="dark"] [class~="border-slate-300"] {
+    border-color: #334155 !important;
+}
+
+html[data-theme="dark"] input:not([type="radio"]):not([type="checkbox"]):not([type="file"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+    color: #e2e8f0;
+    background-color: #1e293b;
+    border-color: #475569;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+    color: #94a3b8;
+}
+
+html[data-theme="dark"] .hover\:bg-slate-50:hover,
+html[data-theme="dark"] .hover\:bg-white\/60:hover {
+    background-color: #334155 !important;
+}
+
+html[data-theme="dark"] #boxUnggahBukti {
+    background-color: #1e293b !important;
+}

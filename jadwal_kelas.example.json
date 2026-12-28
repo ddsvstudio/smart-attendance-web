@@ -1,0 +1,282 @@
+{
+  "0": {
+    "hari": "Senin",
+    "lokasi": "Gedung A",
+    "jam": "06.30 - 14.50",
+    "seragam": "Seragam OSIS",
+    "pelajaran": [
+      {
+        "jam": "06.30 - 07.10",
+        "mapel": "Upacara",
+        "guru": "-",
+        "tipe": "kegiatan"
+      },
+      {
+        "jam": "07.10 - 09.50",
+        "mapel": "Bahasa Inggris",
+        "guru": "Bu Kusuma",
+        "tipe": "mapel"
+      },
+      {
+        "jam": "09.50 - 10.10",
+        "mapel": "Istirahat",
+        "guru": "-",
+        "tipe": "istirahat"
+      },
+      {
+        "jam": "10.10 - 10.50",
+        "mapel": "BK",
+        "guru": "Bu Lestari",
+        "tipe": "mapel"
+      },
+      {
+        "jam": "10.50 - 12.10",
+        "mapel": "Pemrograman Web",
+        "guru": "Pak Santoso",
+        "tipe": "mapel"
+      },
+      {
+        "jam": "12.10 - 12.50",
+        "mapel": "Ishoma",
+        "guru": "-",
+        "tipe": "istirahat"
+      },
+      {
+        "jam": "12.50 - 14.50",
+        "mapel": "Matematika",
+        "guru": "Bu Rahayu",
+        "tipe": "mapel"
+      }
+    ],
+    "piket": [
+      "Andi",
+      "Citra",
+      "Dimas",
+      "Eka",
+      "Gita",
+      "Hendra",
+      "Intan",
+      "Joko"
+    ],
+    "catatan": "Jangan lupa menghubungi wali kelas apabila berhalangan hadir."
+  },
+  "1": {
+    "hari": "Selasa",
+    "lokasi": "Gedung A",
+    "jam": "06.30 - 14.50",
+    "seragam": "Seragam Jurusan",
+    "pelajaran": [
+      {
+        "jam": "06.30 - 07.50",
+        "mapel": "PKN",
+        "guru": "Bu Hartini",
+        "tipe": "mapel"
+      },
+      {
+        "jam": "07.50 - 09.10",
+        "mapel": "Jaringan Dasar",
+        "guru": "Pak Pratama",
+        "tipe": "mapel"
+      },
+      {
+        "jam": "09.10 - 09.50",
+        "mapel": "Pemrograman Web",
+        "guru": "Pak Santoso",
+        "tipe": "mapel"
+      },
+      {
+        "jam": "09.50 - 10.10",
+        "mapel": "Istirahat",
+        "guru": "-",
+        "tipe": "istirahat"
+      },
+      {
+        "jam": "10.10 - 12.10",
+        "mapel": "Pemrograman Web",
+        "guru": "Pak Santoso",
+        "tipe": "mapel"
+      },
+      {
+        "jam": "12.10 - 12.50",
+        "mapel": "Ishoma",
+        "guru": "-",
+        "tipe": "istirahat"
+      },
+      {
+        "jam": "12.50 - 14.50",
+        "mapel": "Bahasa Indonesia",
+        "guru": "Bu Wulandari",
+        "tipe": "mapel"
+      }
+    ],
+    "piket": [
+      "Kartika",
+      "Lukman",
+      "Maya",
+      "Nadia",
+      "Oki",
+      "Putri",
+      "Rina"
+    ],
+    "catatan": "Jangan lupa menghubungi wali kelas apabila berhalangan hadir."
+  },
+  "2": {
+    "hari": "Rabu",
+    "lokasi": "Gedung A",
+    "jam": "06.30 - 14.50",
+    "seragam": "Seragam Pramuka",
+    "pelajaran": [
+      {
+        "jam": "06.30 - 09.10",
+        "mapel": "Basis Data",
+        "guru": "Pak Santoso",
+        "tipe": "mapel"
+      },
+      {
+        "jam": "09.10 - 09.50",
+        "mapel": "Pendidikan Agama",
+        "guru": "Pak Gunawan",
+        "tipe": "mapel"
+      },
+      {
+        "jam": "09.50 - 10.10",
+        "mapel": "Istirahat",
+        "guru": "-",
+        "tipe": "istirahat"
+      },
+      {
+        "jam": "10.10 - 10.50",
+        "mapel": "Pendidikan Agama",
+        "guru": "Pak Gunawan",
+        "tipe": "mapel"
+      },
+      {
+        "jam": "10.50 - 12.10",
+        "mapel": "Sistem Operasi",
+        "guru": "Pak Wibowo",
+        "tipe": "mapel"
+      },
+      {
+        "jam": "12.10 - 12.50",
+        "mapel": "Ishoma",
+        "guru": "-",
+        "tipe": "istirahat"
+      },
+      {
+        "jam": "12.50 - 14.50",
+        "mapel": "Sistem Operasi",
+        "guru": "Pak Wibowo",
+        "tipe": "mapel"
+      }
+    ],
+    "piket": [
+      "Sandi",
+      "Tania",
+      "Vino",
+      "Wulan",
+      "Yoga",
+      "Zahra",
+      "Bayu",
+      "Dina"
+    ],
+    "catatan": "Jangan lupa menghubungi wali kelas apabila berhalangan hadir."
+  },
+  "3": {
+    "hari": "Kamis",
+    "lokasi": "Gedung A",
+    "jam": "06.30 - 14.50",
+    "seragam": "Seragam Batik",
+    "pelajaran": [
+      {
+        "jam": "06.30 - 07.50",
+        "mapel": "Bahasa Asing",
+        "guru": "Bu Kusuma",
+        "tipe": "mapel"
+      },
+      {
+        "jam": "07.50 - 09.50",
+        "mapel": "Jaringan Dasar",
+        "guru": "Pak Pratama",
+        "tipe": "mapel"
+      },
+      {
+        "jam": "09.50 - 10.10",
+        "mapel": "Istirahat",
+        "guru": "-",
+        "tipe": "istirahat"
+      },
+      {
+        "jam": "10.10 - 12.10",
+        "mapel": "Jaringan Dasar",
+        "guru": "Pak Pratama",
+        "tipe": "mapel"
+      },
+      {
+        "jam": "12.10 - 12.50",
+        "mapel": "Ishoma",
+        "guru": "-",
+        "tipe": "istirahat"
+      },
+      {
+        "jam": "12.50 - 14.50",
+        "mapel": "Administrasi Server",
+        "guru": "Pak Wibowo",
+        "tipe": "mapel"
+      }
+    ],
+    "piket": [
+      "Feri",
+      "Hani",
+      "Ilham",
+      "Kiki",
+      "Mila",
+      "Nova",
+      "Rangga",
+      "Sari"
+    ],
+    "catatan": "Jangan lupa menghubungi wali kelas apabila berhalangan hadir."
+  },
+  "4": {
+    "hari": "Jumat",
+    "lokasi": "Gedung A",
+    "jam": "06.30 - 11.10",
+    "seragam": "Seragam Hari Jumat",
+    "pelajaran": [
+      {
+        "jam": "06.30 - 07.10",
+        "mapel": "Pembinaan Wali Kelas",
+        "guru": "-",
+        "tipe": "kegiatan"
+      },
+      {
+        "jam": "07.10 - 09.10",
+        "mapel": "Praktik Kejuruan",
+        "guru": "Pak Nugroho",
+        "tipe": "mapel"
+      },
+      {
+        "jam": "09.10 - 09.50",
+        "mapel": "Istirahat",
+        "guru": "-",
+        "tipe": "istirahat"
+      },
+      {
+        "jam": "09.50 - 11.10",
+        "mapel": "Praktik Kejuruan",
+        "guru": "Pak Nugroho",
+        "tipe": "mapel"
+      }
+    ],
+    "piket": [
+      "Taufik",
+      "Vina",
+      "Wahyu",
+      "Yuni",
+      "Arif",
+      "Bella",
+      "Candra",
+      "Desi"
+    ],
+    "catatan": "Jangan lupa menghubungi wali kelas apabila berhalangan hadir."
+  }
+}

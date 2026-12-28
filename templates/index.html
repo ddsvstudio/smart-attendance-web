@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Absensi Kelas {{ kelas_default }}</title>
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#2563eb">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+    <script>
+        try {
+            document.documentElement.dataset.theme = localStorage.getItem('absensi-theme') || 'light';
+        } catch (error) {
+            document.documentElement.dataset.theme = 'light';
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes marqueeSeamless {
+            0% { transform: translate3d(0%, 0, 0); }
+            100% { transform: translate3d(-100%, 0, 0); }
+        }
+        .animate-marquee-seamless {
+            animation: marqueeSeamless 26s linear infinite;
+            will-change: transform;
+        }
+        .marquee-container:hover .animate-marquee-seamless {
+            animation-play-state: paused;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans antialiased bg-[radial-gradient(#cbd5e1_0.85px,transparent_0.85px)] [background-size:20px_20px] flex flex-col">
+
+    <!-- ================= NAVBAR ================= -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap justify-between items-center gap-3">
+            <a href="/" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shadow-blue-600/25 group-hover:bg-blue-700 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-none">Kelas {{ kelas_default }}</span>
+                        <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-md">
+                            {{ hadir_hari_ini }}/{{ daftar_siswa|length }} Masuk
+                        </span>
+                    </div>
+                    <span class="text-xs text-slate-500 font-medium">Absensi Mandiri • Jadwal & Seragam</span>
+                </div>
+            </a>
+
+            <nav class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+                <a href="/" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-blue-700 shadow-xs">
+                    Absen Siswa
+                </a>
+                <a href="{{ '/rekap' if is_sekre else '/login' }}" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/60 transition flex items-center gap-1.5">
+                    <span>{{ 'Panel Sekre' if is_sekre else 'Login Sekre' }}</span>
+                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </a>
+                <button type="button" id="themeToggle" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-700 hover:bg-white/60 transition" aria-pressed="false">
+                    🌙 Mode Gelap
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ================= KONTEN UTAMA ================= -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex-1">
+        <!-- Banner Foto Kelas & Jam Live -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-6">
+            <div class="relative h-44 sm:h-56 w-full bg-gradient-to-br from-blue-700 via-blue-800 to-indigo-900 overflow-hidden">
+                <img
+                    src="{{ url_for('static', filename='foto-kelas.jpeg') }}"
+                    alt="Foto Siswa Kelas {{ kelas_default }}"
+                    class="w-full h-full object-cover object-center"
+                    onerror="this.style.display='none';"
+                >
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-transparent"></div>
+
+                <div class="absolute top-3.5 left-3.5 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-950/60 backdrop-blur-md border border-white/15 text-xs font-semibold text-white">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>{{ kelas_default }} • Gedung A & Gedung B</span>
+                </div>
+
+                <div class="absolute bottom-3.5 left-4 right-4 sm:left-6 sm:right-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-widest text-sky-300">Portal Resmi Siswa</p>
+                        <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Absensi & Jadwal {{ kelas_default }}</h1>
+                    </div>
+                    <div class="bg-slate-950/65 backdrop-blur-md border border-white/15 px-3.5 py-2 rounded-xl flex items-center gap-3 self-start sm:self-auto">
+                        <div>
+                            <span class="block text-[9px] font-bold uppercase tracking-wider text-sky-300">WIB</span>
+                            <div id="live-date" class="text-[11px] text-slate-300 font-medium">Memuat...</div>
+                        </div>
+                        <div id="live-clock" class="text-lg sm:text-xl font-mono font-bold text-white pl-2.5 border-l border-white/15">--:--:--</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Notifikasi Flash Message -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="mb-6 space-y-2.5">
+                    {% for category, message in messages %}
+                        <div class="p-4 rounded-xl text-sm font-medium border flex justify-between items-center shadow-xs
+                            {% if category == 'error' %}
+                                bg-rose-50 text-rose-800 border-rose-200
+                            {% else %}
+                                bg-emerald-50 text-emerald-800 border-emerald-200
+                            {% endif %}">
+                            <div class="flex items-center gap-3">
+                                <span class="w-7 h-7 rounded-lg font-bold flex items-center justify-center shrink-0 {{ 'bg-rose-100 text-rose-600' if category == 'error' else 'bg-emerald-100 text-emerald-600' }}">
+                                    {{ '!' if category == 'error' else '✓' }}
+                                </span>
+                                <span>{{ message }}</span>
+                            </div>
+                            <button type="button" onclick="this.parentElement.remove()" class="ml-3 w-7 h-7 rounded-lg hover:bg-black/5 flex items-center justify-center text-xs font-bold">✕</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- KOLOM KIRI: Form Absen Masuk / Pulang Mandiri -->
+            <div class="lg:col-span-6 space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <!-- Tab Switcher Masuk vs Pulang -->
+                    <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-100/80 p-1.5 gap-1.5">
+                        <button type="button" id="tabBtnMasuk" onclick="switchMode('masuk')"
+                            class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-xs transition cursor-pointer">
+                            1. Absen Masuk / Izin
+                        </button>
+                        <button type="button" id="tabBtnPulang" onclick="switchMode('pulang')"
+                            class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-white/70 transition cursor-pointer">
+                            2. Absen Pulang ({{ 1 if siswa_pulang_saya else 0 }})
+                        </button>
+                    </div>
+
+                    <!-- PANEL 1: ABSEN MASUK -->
+                    <div id="panelMasuk" class="p-5 sm:p-6">
+                        <div id="gpsBox" class="mb-4 p-3.5 rounded-xl border border-amber-200 bg-amber-50/80 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5">
+                                <span id="gpsDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping shrink-0"></span>
+                                <div>
+                                    <p id="gpsStatusTitle" class="text-xs font-bold text-amber-900">Mendeteksi lokasi GPS...</p>
+                                    <p id="gpsStatusDesc" class="text-[11px] text-amber-800">Pastikan GPS HP aktif & izinkan akses lokasi</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="ambilGPS()" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-800 text-xs font-bold hover:bg-amber-100 transition shrink-0 cursor-pointer">
+                                Cek Ulang
+                            </button>
+                        </div>
+
+                        <form action="/absen" method="POST" onsubmit="return validasiSubmitMasuk()" class="space-y-4">
+                            <input type="hidden" name="kelas" value="{{ kelas_default }}">
+                            <input type="hidden" name="pose" value="{{ tantangan }}">
+                            <input type="hidden" name="foto_base64" id="foto_base64">
+                            <input type="hidden" name="device_id" id="device_id_masuk">
+                            <input type="hidden" name="lat" id="lat_masuk">
+                            <input type="hidden" name="lon" id="lon_masuk">
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div class="sm:col-span-2">
+                                    <label for="nama_masuk" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nama Siswa</label>
+                                    <select id="nama_masuk" name="nama" required
+                                        class="w-full px-3.5 py-3 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-medium focus:border-blue-600 focus:ring-3 focus:ring-blue-600/15 outline-none transition">
+                                        <option value="" disabled selected>-- Pilih Namamu --</option>
+                                        {% for siswa in daftar_siswa %}
+                                            <option value="{{ siswa }}">{{ loop.index }}. {{ siswa }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label for="pin_masuk" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">PIN (4 Digit)</label>
+                                    <input type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" id="pin_masuk" name="pin" required placeholder="••••"
+                                        class="w-full px-3.5 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 font-mono text-center text-base font-bold tracking-widest focus:border-blue-600 focus:ring-3 focus:ring-blue-600/15 outline-none transition">
+                                </div>
+                            </div>
+
+                            <div>
+                                <span class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Status Kehadiran</span>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="status" value="Masuk" class="peer sr-only" checked required onchange="ubahJenisBukti(this.value)">
+                                        <div class="py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold text-center transition peer-checked:bg-emerald-50 peer-checked:border-emerald-500 peer-checked:text-emerald-800">
+                                            Masuk
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="status" value="Izin" class="peer sr-only" required onchange="ubahJenisBukti(this.value)">
+                                        <div class="py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold text-center transition peer-checked:bg-sky-50 peer-checked:border-sky-500 peer-checked:text-sky-800">
+                                            Izin
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="status" value="Sakit" class="peer sr-only" required onchange="ubahJenisBukti(this.value)">
+                                        <div class="py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold text-center transition peer-checked:bg-amber-50 peer-checked:border-amber-500 peer-checked:text-amber-800">
+                                            Sakit
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Kamera Live WebRTC -->
+                            <div id="boxKameraLive" class="rounded-2xl border border-slate-200 bg-slate-900 overflow-hidden">
+                                <div class="px-4 py-2.5 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Pose Live:</span>
+                                    <span class="text-xs font-bold text-white bg-blue-600/80 px-2.5 py-0.5 rounded-md">{{ tantangan }}</span>
+                                </div>
+
+                                <div class="relative aspect-[4/3] w-full bg-slate-950 flex items-center justify-center overflow-hidden">
+                                    <video id="videoPreview" autoplay playsinline muted class="w-full h-full object-cover -scale-x-100"></video>
+                                    <img id="photoPreview" alt="Hasil Selfie" class="hidden w-full h-full object-cover">
+                                    <canvas id="canvasCapture" class="hidden"></canvas>
+
+                                    <div id="cameraErrorMsg" class="hidden p-5 text-center text-xs text-rose-300">
+                                        Kamera tidak dapat diakses. Izinkan akses kamera di browser HP lalu muat ulang halaman.
+                                    </div>
+                                </div>
+
+                                <div class="p-3 bg-slate-900 flex gap-2">
+                                    <button type="button" id="btnCapture" onclick="ambilFotoLive()"
+                                        class="flex-1 py-2.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-600 text-slate-950 font-extrabold text-xs sm:text-sm transition cursor-pointer flex items-center justify-center gap-2">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        </svg>
+                                        <span>Ambil Foto Selfie</span>
+                                    </button>
+                                    <button type="button" id="btnRetake" onclick="fotoUlang()"
+                                        class="hidden flex-1 py-2.5 px-4 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+                                        Foto Ulang
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Bukti Unggah untuk Izin / Sakit -->
+                            <div id="boxUnggahBukti" class="hidden rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+                                <div>
+                                    <label id="labelBuktiIzin" for="buktiIzin" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                        Bukti Izin (Screenshot WhatsApp)
+                                    </label>
+                                    <input type="file" id="buktiIzin" accept="image/jpeg,image/png,image/webp" onchange="muatBuktiBukti(this)"
+                                        class="block w-full text-xs text-slate-600 file:mr-3 file:py-2.5 file:px-3 file:rounded-lg file:border-0 file:bg-sky-600 file:text-white file:text-xs file:font-bold hover:file:bg-sky-700">
+                                    <p id="ketBuktiIzin" class="mt-1.5 text-[11px] text-slate-500">
+                                        Pilih screenshot bukti izin yang sudah dikirim ke guru, maksimal 4 MB.
+                                    </p>
+                                </div>
+                                <div class="rounded-xl border border-slate-200 bg-white p-2 hidden" id="previewBuktiWrap">
+                                    <img id="previewBukti" alt="Preview bukti izin atau sakit" class="w-full max-h-72 object-contain rounded-lg">
+                                </div>
+                            </div>
+
+                            <button type="submit"
+                                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-4 rounded-xl transition shadow-sm shadow-blue-600/25 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                </svg>
+                                <span>Kirim Absensi Sekarang</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- PANEL 2: ABSEN PULANG MANDIRI -->
+                    <div id="panelPulang" class="hidden p-5 sm:p-6">
+                        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 mb-5 leading-relaxed">
+                            Absen pulang mandiri terkunci otomatis ke HP yang dipakai saat <strong>Absen Masuk</strong> hari ini dan wajib berada di area <strong>Gedung A</strong> atau <strong>Gedung B</strong>.
+                        </div>
+
+                        {% if siswa_pulang_saya %}
+                        <form action="/pulang-siswa" method="POST" class="space-y-4">
+                            <input type="hidden" name="nama" value="{{ siswa_pulang_saya }}">
+                            <input type="hidden" name="device_id" id="device_id_pulang">
+                            <input type="hidden" name="lat" id="lat_pulang">
+                            <input type="hidden" name="lon" id="lon_pulang">
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nama Siswa (Terdeteksi dari HP Ini)</label>
+                                <div class="px-4 py-3 rounded-xl border border-emerald-200 bg-emerald-50/70 text-slate-900 font-bold text-sm flex items-center justify-between">
+                                    <span>{{ siswa_pulang_saya }}</span>
+                                    <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-bold">Siap Pulang</span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="pin_pulang" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Konfirmasi PIN Pribadi (4 Digit)</label>
+                                <input type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" id="pin_pulang" name="pin" required placeholder="••••"
+                                    class="w-full px-3.5 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 font-mono text-center text-base font-bold tracking-widest focus:border-amber-500 focus:ring-3 focus:ring-amber-500/15 outline-none transition">
+                            </div>
+
+                            <button type="submit"
+                                class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3.5 px-4 rounded-xl transition shadow-sm shadow-amber-500/20 flex items-center justify-center gap-2 cursor-pointer">
+                                <span>Simpan Jam Pulang Saya</span>
+                            </button>
+                        </form>
+                        {% else %}
+                        <div class="py-10 px-4 text-center text-slate-500 bg-slate-50 rounded-2xl border border-slate-200/80">
+                            <p class="font-bold text-slate-800 text-sm">Tidak ada jadwal pulang yang menunggu di HP ini</p>
+                            <p class="text-xs mt-1.5 leading-relaxed max-w-sm mx-auto">
+                                Kamu belum melakukan <strong>Absen Masuk</strong> dari HP ini hari ini, atau jam pulangmu sudah tercatat.
+                            </p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Kartu Info Radius Lokasi 2 Gedung -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-extrabold text-slate-900">Area Lokasi Valid ({{ lokasi_cfg.radius_meter }}m)</h3>
+                        <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">GPS Aktif</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                            <div class="flex justify-between font-bold text-slate-800 mb-0.5">
+                                <span>{{ lokasi_cfg.gedung_a.nama }}</span>
+                                <span id="distGedungA" class="font-mono text-blue-600">-- m</span>
+                            </div>
+                            <p class="text-slate-500 leading-snug text-[11px]">{{ lokasi_cfg.gedung_a.alamat }}</p>
+                        </div>
+
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                            <div class="flex justify-between font-bold text-slate-800 mb-0.5">
+                                <span>{{ lokasi_cfg.gedung_b.nama }}</span>
+                                <span id="distGedungB" class="font-mono text-blue-600">-- m</span>
+                            </div>
+                            <p class="text-slate-500 leading-snug text-[11px]">{{ lokasi_cfg.gedung_b.alamat }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KOLOM KANAN: Jadwal Pelajaran, Guru, Seragam & Piket + Foto Seragam -->
+            <div class="lg:col-span-6 space-y-6">
+                <!-- Kartu Jadwal Pelajaran, Guru & Seragam -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600 block">
+                                {{ 'Akhir Pekan • Jadwal Senin' if is_weekend else 'Jadwal Kelas ' + kelas_default }}
+                            </span>
+                            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Jadwal Pelajaran, Guru & Seragam</h2>
+                        </div>
+                        <span id="badgeLokasiJam" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-mono text-xs font-bold">
+                            {{ jadwal_cfg[hari_aktif_key].lokasi }} • {{ jadwal_cfg[hari_aktif_key].jam }}
+                        </span>
+                    </div>
+
+                    <!-- Tab Pilih Hari Senin - Jumat -->
+                    <div class="px-4 pt-3 bg-slate-50/70 border-b border-slate-200/80 flex gap-1.5 overflow-x-auto">
+                        {% for key in ['0', '1', '2', '3', '4'] %}
+                        <button type="button" data-day="{{ key }}" onclick="pilihHariJadwal('{{ key }}')"
+                            class="tab-hari px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 transition cursor-pointer shrink-0
+                            {{ 'bg-white text-blue-700 border-blue-600 shadow-2xs' if key == hari_aktif_key else 'text-slate-500 border-transparent hover:text-slate-800' }}">
+                            {{ jadwal_cfg[key].hari }}
+                        </button>
+                        {% endfor %}
+                    </div>
+
+                    <div class="p-4 sm:p-5 space-y-4">
+                        <!-- Info Seragam Hari Terpilih -->
+                        <div class="p-3.5 rounded-xl bg-blue-50/80 border border-blue-200/80 flex items-center justify-between gap-3">
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600 block">Seragam Wajib</span>
+                                <span id="teksSeragamHari" class="text-sm sm:text-base font-extrabold text-blue-950">
+                                    {{ jadwal_cfg[hari_aktif_key].seragam }}
+                                </span>
+                            </div>
+                            <span id="badgeHariSeragam" class="px-2.5 py-1 rounded-lg bg-white text-blue-700 border border-blue-200 text-xs font-bold shrink-0">
+                                {{ jadwal_cfg[hari_aktif_key].hari }}
+                            </span>
+                        </div>
+
+                        <!-- Daftar Jam Pelajaran & Guru -->
+                        <div id="daftarPelajaranBox" class="divide-y divide-slate-100 border border-slate-200/80 rounded-xl overflow-hidden">
+                            {% for item in jadwal_cfg[hari_aktif_key].pelajaran %}
+                            <div class="px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm
+                                {{ 'bg-amber-50/60 text-amber-900' if item.tipe == 'istirahat' else ('bg-slate-50 text-slate-700' if item.tipe == 'kegiatan' else 'bg-white text-slate-800') }}">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">
+                                        {{ item.jam }}
+                                    </span>
+                                    <span class="font-bold truncate">{{ item.mapel }}</span>
+                                </div>
+                                <span class="text-xs font-semibold shrink-0 {{ 'text-amber-700' if item.tipe == 'istirahat' else 'text-blue-700' }}">
+                                    {{ item.guru }}
+                                </span>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Jadwal Piket Hari Terpilih -->
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 block mb-2">Jadwal Piket Kelas:</span>
+                            <div id="daftarPiketBox" class="flex flex-wrap gap-1.5">
+                                {% for p in jadwal_cfg[hari_aktif_key].piket %}
+                                <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700">
+                                    {{ loop.index }}. {{ p }}
+                                </span>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Catatan Izin Grup Orang Tua -->
+                        <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs text-amber-900 flex items-center gap-2">
+                            <span class="font-bold text-amber-600">Catatan:</span>
+                            <span id="teksCatatanHari">{{ jadwal_cfg[hari_aktif_key].catatan }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kartu Foto Contoh Seragam Hari Ini (Auto 7 Hari) -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600 block">Referensi Visual</span>
+                            <h2 class="text-base font-extrabold text-slate-900">Foto Contoh Seragam Hari Ini</h2>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-bold">
+                            Auto 7 Hari
+                        </span>
+                    </div>
+
+                    <div class="p-4 sm:p-5">
+                        {% if contoh_seragam.ada_foto %}
+                        <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-950 mb-3">
+                            <img src="{{ url_for('static', filename='bukti_absen/' + contoh_seragam.foto) }}"
+                                alt="Contoh Seragam Hari Ini"
+                                class="w-full max-h-64 object-contain mx-auto">
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-slate-500 mb-2">
+                            <span>{{ contoh_seragam.sumber }}</span>
+                            <span class="font-semibold text-slate-700">{{ contoh_seragam.siswa }}</span>
+                        </div>
+                        {% endif %}
+
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700 leading-relaxed">
+                            <strong class="block text-slate-900 mb-0.5">Ketentuan Hari Ini:</strong>
+                            {{ contoh_seragam.jadwal }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ================= FOOTER MARQUEE ================= -->
+    <footer class="mt-8 bg-slate-900 text-slate-300 border-t border-slate-800 overflow-hidden select-none marquee-container">
+        <div class="relative flex overflow-x-hidden py-1.5 text-[11px] sm:text-xs font-medium">
+            <div class="animate-marquee-seamless flex shrink-0 items-center whitespace-nowrap">
+                <span class="mx-6 inline-flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+                    <span>Website Absensi by <strong class="text-white font-bold">DDSV Studio</strong></span>
+                </span>
+                <span class="text-slate-600">•</span>
+                <span class="mx-6">&copy; 2026 <strong class="text-white font-semibold">DDSV Studio</strong>. All Rights Reserved.</span>
+                <span class="text-slate-600">•</span>
+                <span class="mx-6 text-blue-300">Website Absensi Kelas {{ kelas_default }}</span>
+                <span class="text-slate-600">•</span>
+                <span class="mx-6 inline-flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+                    <span>Website Absensi by <strong class="text-white font-bold">DDSV Studio</strong></span>
+                </span>
+                <span class="text-slate-600">•</span>
+                <span class="mx-6">&copy; 2026 <strong class="text-white font-semibold">DDSV Studio</strong>. All Rights Reserved.</span>
+                <span class="text-slate-600">•</span>
+            </div>
+            <div class="animate-marquee-seamless flex shrink-0 items-center whitespace-nowrap" aria-hidden="true">
+                <span class="mx-6 inline-flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+                    <span>Website Absensi by <strong class="text-white font-bold">DDSV Studio</strong></span>
+                </span>
+                <span class="text-slate-600">•</span>
+                <span class="mx-6">&copy; 2026 <strong class="text-white font-semibold">DDSV Studio</strong>. All Rights Reserved.</span>
+                <span class="text-slate-600">•</span>
+                <span class="mx-6 text-blue-300">Website Absensi Kelas {{ kelas_default }}</span>
+                <span class="text-slate-600">•</span>
+                <span class="mx-6 inline-flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+                    <span>Website Absensi by <strong class="text-white font-bold">DDSV Studio</strong></span>
+                </span>
+                <span class="text-slate-600">•</span>
+                <span class="mx-6">&copy; 2026 <strong class="text-white font-semibold">DDSV Studio</strong>. All Rights Reserved.</span>
+                <span class="text-slate-600">•</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Data Konfigurasi & Jadwal JSON -->
+    <div id="lokasiConfig" class="hidden"
+        data-lat-a="{{ lokasi_cfg.gedung_a.lat }}"
+        data-lon-a="{{ lokasi_cfg.gedung_a.lon }}"
+        data-lat-b="{{ lokasi_cfg.gedung_b.lat }}"
+        data-lon-b="{{ lokasi_cfg.gedung_b.lon }}"
+        data-radius="{{ lokasi_cfg.radius_meter }}">
+    </div>
+    <script type="application/json" id="jadwalData">{{ jadwal_cfg | tojson }}</script>
+
+    <!-- ================= SCRIPTS ================= -->
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js');
+        }
+
+        // Jam & Tanggal Live
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('live-clock').textContent = now.toLocaleTimeString('id-ID', {
+                timeZone: 'Asia/Jakarta', hour12: false
+            });
+            document.getElementById('live-date').textContent = now.toLocaleDateString('id-ID', {
+                timeZone: 'Asia/Jakarta', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+            });
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // Switcher Hari Jadwal Pelajaran
+        const JADWAL_MAP = JSON.parse(document.getElementById('jadwalData').textContent);
+
+        function pilihHariJadwal(dayKey) {
+            const data = JADWAL_MAP[dayKey];
+            if (!data) return;
+
+            document.querySelectorAll('.tab-hari').forEach(btn => {
+                if (btn.dataset.day === dayKey) {
+                    btn.className = 'tab-hari px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 transition cursor-pointer shrink-0 bg-white text-blue-700 border-blue-600 shadow-2xs';
+                } else {
+                    btn.className = 'tab-hari px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 transition cursor-pointer shrink-0 text-slate-500 border-transparent hover:text-slate-800';
+                }
+            });
+
+            document.getElementById('badgeLokasiJam').textContent = `${data.lokasi} • ${data.jam}`;
+            document.getElementById('teksSeragamHari').textContent = data.seragam;
+            document.getElementById('badgeHariSeragam').textContent = data.hari;
+            document.getElementById('teksCatatanHari').textContent = data.catatan;
+
+            const pelBox = document.getElementById('daftarPelajaranBox');
+            pelBox.innerHTML = data.pelajaran.map(item => {
+                const bgClass = item.tipe === 'istirahat'
+                    ? 'bg-amber-50/60 text-amber-900'
+                    : (item.tipe === 'kegiatan' ? 'bg-slate-50 text-slate-700' : 'bg-white text-slate-800');
+                const guruClass = item.tipe === 'istirahat' ? 'text-amber-700' : 'text-blue-700';
+                return `
+                    <div class="px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm ${bgClass}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">${item.jam}</span>
+                            <span class="font-bold truncate">${item.mapel}</span>
+                        </div>
+                        <span class="text-xs font-semibold shrink-0 ${guruClass}">${item.guru}</span>
+                    </div>
+                `;
+            }).join('');
+
+            const piketBox = document.getElementById('daftarPiketBox');
+            piketBox.innerHTML = data.piket.map((nama, idx) => `
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700">
+                    ${idx + 1}. ${nama}
+                </span>
+            `).join('');
+        }
+
+        // Device ID Unik Perangkat
+        let devId = localStorage.getItem('ddsv_device_id');
+        if (!devId) {
+            devId = 'DEV-' + Math.random().toString(36).substring(2, 12) + '-' + Date.now().toString(36);
+            localStorage.setItem('ddsv_device_id', devId);
+        }
+        document.cookie = 'ddsv_device_id=' + encodeURIComponent(devId) + '; path=/; max-age=31536000; SameSite=Lax';
+        document.getElementById('device_id_masuk').value = devId;
+        if (document.getElementById('device_id_pulang')) {
+            document.getElementById('device_id_pulang').value = devId;
+        }
+
+        // Tab Switcher Masuk vs Pulang
+        function switchMode(mode) {
+            const pMasuk = document.getElementById('panelMasuk');
+            const pPulang = document.getElementById('panelPulang');
+            const bMasuk = document.getElementById('tabBtnMasuk');
+            const bPulang = document.getElementById('tabBtnPulang');
+
+            if (mode === 'masuk') {
+                pMasuk.classList.remove('hidden');
+                pPulang.classList.add('hidden');
+                bMasuk.className = 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-xs transition cursor-pointer';
+                bPulang.className = 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-white/70 transition cursor-pointer';
+            } else {
+                pMasuk.classList.add('hidden');
+                pPulang.classList.remove('hidden');
+                bPulang.className = 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-white shadow-xs transition cursor-pointer';
+                bMasuk.className = 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-white/70 transition cursor-pointer';
+            }
+        }
+
+        // Kamera Live WebRTC
+        const video = document.getElementById('videoPreview');
+        const canvas = document.getElementById('canvasCapture');
+        const photoPreview = document.getElementById('photoPreview');
+        const fotoInput = document.getElementById('foto_base64');
+        const btnCapture = document.getElementById('btnCapture');
+        const btnRetake = document.getElementById('btnRetake');
+        let kameraStream = null;
+
+        function ubahJenisBukti(status) {
+            const boxKamera = document.getElementById('boxKameraLive');
+            const boxUnggah = document.getElementById('boxUnggahBukti');
+            const labelBukti = document.getElementById('labelBuktiIzin');
+            const ketBukti = document.getElementById('ketBuktiIzin');
+            const inputBukti = document.getElementById('buktiIzin');
+
+            fotoInput.value = '';
+            photoPreview.classList.add('hidden');
+            video.classList.remove('hidden');
+            btnRetake.classList.add('hidden');
+            btnCapture.classList.remove('hidden');
+            document.getElementById('previewBuktiWrap').classList.add('hidden');
+            inputBukti.value = '';
+
+            if (status === 'Masuk') {
+                boxKamera.classList.remove('hidden');
+                boxUnggah.classList.add('hidden');
+                if (!kameraStream) mulaiKamera();
+                return;
+            }
+
+            if (kameraStream) {
+                kameraStream.getTracks().forEach(track => track.stop());
+                kameraStream = null;
+            }
+            video.srcObject = null;
+            boxKamera.classList.add('hidden');
+            boxUnggah.classList.remove('hidden');
+            if (status === 'Sakit') {
+                labelBukti.textContent = 'Bukti Sakit (Foto Surat Dokter)';
+                ketBukti.textContent = 'Ambil foto surat dokter yang jelas, maksimal 4 MB.';
+            } else {
+                labelBukti.textContent = 'Bukti Izin (Screenshot WhatsApp)';
+                ketBukti.textContent = 'Pilih screenshot bukti izin yang sudah dikirim ke guru, maksimal 4 MB.';
+            }
+        }
+
+        function muatBuktiBukti(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            if (file.size > 4 * 1024 * 1024) {
+                alert('Ukuran foto maksimal 4 MB.');
+                input.value = '';
+                fotoInput.value = '';
+                return;
+            }
+            if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+                alert('Format foto harus JPG, PNG, atau WebP.');
+                input.value = '';
+                fotoInput.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                fotoInput.value = reader.result;
+                document.getElementById('previewBukti').src = reader.result;
+                document.getElementById('previewBuktiWrap').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function mulaiKamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+                    audio: false
+                });
+                kameraStream = stream;
+                video.srcObject = stream;
+            } catch (err) {
+                video.classList.add('hidden');
+                document.getElementById('cameraErrorMsg').classList.remove('hidden');
+            }
+        }
+        mulaiKamera();
+
+        function ambilFotoLive() {
+            if (!video.videoWidth) {
+                alert('Kamera belum siap, tunggu sebentar lalu coba lagi.');
+                return;
+            }
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+            fotoInput.value = dataUrl;
+            photoPreview.src = dataUrl;
+
+            video.classList.add('hidden');
+            photoPreview.classList.remove('hidden');
+            btnCapture.classList.add('hidden');
+            btnRetake.classList.remove('hidden');
+        }
+
+        function fotoUlang() {
+            fotoInput.value = '';
+            photoPreview.classList.add('hidden');
+            video.classList.remove('hidden');
+            btnRetake.classList.add('hidden');
+            btnCapture.classList.remove('hidden');
+        }
+
+        function validasiSubmitMasuk() {
+            if (!fotoInput.value) {
+                const statusChecked = document.querySelector('input[name="status"]:checked');
+                if (statusChecked && statusChecked.value === 'Izin') {
+                    alert('Silakan unggah screenshot bukti izin WhatsApp terlebih dahulu!');
+                } else if (statusChecked && statusChecked.value === 'Sakit') {
+                    alert('Silakan unggah foto surat dokter terlebih dahulu!');
+                } else {
+                    alert('Silakan klik tombol "Ambil Foto Selfie" terlebih dahulu!');
+                }
+                return false;
+            }
+            const statusChecked = document.querySelector('input[name="status"]:checked');
+            const latVal = document.getElementById('lat_masuk').value;
+            if (statusChecked && statusChecked.value === 'Masuk' && !latVal) {
+                alert('Lokasi GPS belum terdeteksi! Izinkan akses GPS HP lalu klik "Cek Ulang" sebelum mengirim absen Masuk.');
+                ambilGPS();
+                return false;
+            }
+            return true;
+        }
+
+        // GPS Geolocation
+        const cfgEl = document.getElementById('lokasiConfig').dataset;
+        const LAT_A = parseFloat(cfgEl.latA);
+        const LON_A = parseFloat(cfgEl.lonA);
+        const LAT_B = parseFloat(cfgEl.latB);
+        const LON_B = parseFloat(cfgEl.lonB);
+        const MAX_RADIUS = parseFloat(cfgEl.radius);
+
+        function haversine(lat1, lon1, lat2, lon2) {
+            const R = 6371000;
+            const toRad = d => d * Math.PI / 180;
+            const dLat = toRad(lat2 - lat1);
+            const dLon = toRad(lon2 - lon1);
+            const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+            return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+        }
+
+        function ambilGPS() {
+            const box = document.getElementById('gpsBox');
+            const dot = document.getElementById('gpsDot');
+            const title = document.getElementById('gpsStatusTitle');
+            const desc = document.getElementById('gpsStatusDesc');
+
+            if (!navigator.geolocation) {
+                title.textContent = 'Browser tidak mendukung GPS';
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const lat = pos.coords.latitude;
+                    const lon = pos.coords.longitude;
+                    document.getElementById('lat_masuk').value = lat;
+                    document.getElementById('lon_masuk').value = lon;
+                    if (document.getElementById('lat_pulang')) {
+                        document.getElementById('lat_pulang').value = lat;
+                        document.getElementById('lon_pulang').value = lon;
+                    }
+
+                    const dA = haversine(lat, lon, LAT_A, LON_A);
+                    const dB = haversine(lat, lon, LAT_B, LON_B);
+                    document.getElementById('distGedungA').textContent = `${dA} m`;
+                    document.getElementById('distGedungB').textContent = `${dB} m`;
+
+                    const minD = Math.min(dA, dB);
+                    const gedungTerdekat = dA <= dB ? 'Gedung A' : 'Gedung B';
+
+                    if (minD <= MAX_RADIUS) {
+                        box.className = 'mb-4 p-3.5 rounded-xl border border-emerald-200 bg-emerald-50 flex items-center justify-between gap-3';
+                        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
+                        title.className = 'text-xs font-bold text-emerald-900';
+                        desc.className = 'text-[11px] text-emerald-700';
+                        title.textContent = `Lokasi Terverifikasi: ${gedungTerdekat} (${minD}m)`;
+                        desc.textContent = `Koordinat: ${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+                    } else {
+                        box.className = 'mb-4 p-3.5 rounded-xl border border-rose-200 bg-rose-50 flex items-center justify-between gap-3';
+                        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0';
+                        title.className = 'text-xs font-bold text-rose-900';
+                        desc.className = 'text-[11px] text-rose-700';
+                        title.textContent = `Di Luar Area Sekolah (${minD}m dari ${gedungTerdekat})`;
+                        desc.textContent = `Batas maksimal ${MAX_RADIUS}m (kecuali status Izin/Sakit)`;
+                    }
+                },
+                () => {
+                    box.className = 'mb-4 p-3.5 rounded-xl border border-rose-200 bg-rose-50 flex items-center justify-between gap-3';
+                    title.className = 'text-xs font-bold text-rose-900';
+                    title.textContent = 'Izin Lokasi Ditolak / GPS Mati';
+                    desc.textContent = 'Nyalakan GPS HP dan klik Cek Ulang';
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+            );
+        }
+        ambilGPS();
+    </script>
+</body>
+</html>
