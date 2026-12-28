@@ -8,10 +8,6 @@ Aplikasi absensi siswa berbasis web yang dibangun menggunakan **Python Flask**. 
 
 ![Demo Smart Attendance](assets/demo.gif)
 
-<details>
-<summary><b>🖼️ Klik untuk lihat semua screenshot (HD)</b></summary>
-</details>
-
 ## ✨ Fitur Utama
 - **Autentikasi Siswa dengan PIN Sekali Pakai** — PIN 4-digit otomatis dirotasi setelah digunakan (`pin_siswa.example.json`)
 - **Proteksi Anti-Titip Absen** — validasi *device ID* harian + tantangan pose selfie acak
