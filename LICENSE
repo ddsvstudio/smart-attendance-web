@@ -1,21 +1,37 @@
-MIT License
-
 Copyright (c) 2026 Muhammad Daffa Ulhaq (DDSV Studio)
+Original Repository: https://github.com/ddsvstudio/smart-attendance-web
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+All Rights Reserved — Permission Required for Use.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. Viewing for Portfolio Reference
+   The source code and assets in this repository are made publicly visible
+   for portfolio review, evaluation, and personal learning reference.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+2. Permission Required to Copy or Modify
+   You may NOT copy, modify, redistribute, or use the source code or assets
+   of this repository, in whole or in part, without prior written permission
+   from the copyright holder (Muhammad Daffa Ulhaq / DDSV Studio).
+
+3. Conditions Upon Permission (Including Closed-Source or Paid Products)
+   If you are granted written permission to use, modify, or integrate this
+   source code—including in closed-source, proprietary, or commercial/paid
+   products—you MUST:
+   a. Include a copy of this LICENSE notice with the product or its
+      documentation/credits.
+   b. Retain the original copyright notice:
+      "Muhammad Daffa Ulhaq (DDSV Studio)".
+   c. Include clear attribution and a link to the original repository:
+      https://github.com/ddsvstudio/smart-attendance-web
+   d. Not remove, obscure, or alter any existing copyright or license notices.
+
+4. Disclaimer of Warranty & Limitation of Liability
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL
+   THE AUTHOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING
+   FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+   DEALINGS IN THE SOFTWARE.
+
+For permission or licensing inquiries, please contact the copyright holder
+through the original repository or linked profile.
