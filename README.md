@@ -6,31 +6,28 @@ Aplikasi absensi siswa berbasis web yang dibangun menggunakan **Python Flask**. 
 
 ## 📸 Preview Aplikasi
 
-> *Tampilan gambar otomatis menyesuaikan tema **Dark / Light Mode** GitHub kamu.*
+![Demo Smart Attendance](assets/demo.gif)
 
-### 1. Halaman Absensi & Jadwal Siswa
+<details>
+<summary><b>🖼️ Klik untuk lihat semua screenshot (HD)</b></summary>
+<br>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/home-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/home-light.png">
-  <img alt="Halaman Absensi dan Jadwal Siswa" src="assets/home-light.png" width="100%">
-</picture>
+### Halaman Absensi & Jadwal Siswa
+| Dark Mode | Light Mode |
+| :---: | :---: |
+| ![Home Dark](assets/home-dark.png) | ![Home Light](assets/home-light.png) |
 
-### 2. Halaman Login Sekretaris
+### Halaman Login Sekretaris
+| Dark Mode | Light Mode |
+| :---: | :---: |
+| ![Login Dark](assets/login-dark.png) | ![Login Light](assets/login-light.png) |
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/login-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/login-light.png">
-  <img alt="Halaman Login Sekretaris" src="assets/login-light.png" width="100%">
-</picture>
+### Panel Sekretaris & Rekap Absensi
+| Dark Mode | Light Mode |
+| :---: | :---: |
+| ![Rekap Dark](assets/rekap-dark.png) | ![Rekap Light](assets/rekap-light.png) |
 
-### 3. Panel Sekretaris & Rekap Absensi
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/rekap-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/rekap-light.png">
-  <img alt="Panel Sekretaris dan Rekap Absensi" src="assets/rekap-light.png" width="100%">
-</picture>
+</details>
 
 ## ✨ Fitur Utama
 - **Autentikasi Siswa dengan PIN Sekali Pakai** — PIN 4-digit otomatis dirotasi setelah digunakan (`pin_siswa.example.json`)
